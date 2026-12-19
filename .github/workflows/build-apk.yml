@@ -28,7 +28,8 @@ jobs:
       - name: Export Android APK
         run: |
           mkdir -p build
-          godot --headless --verbose --export-release "Android" build/game.apk
+          ls -la ~/.local/share/godot/export_templates/4.3.stable/ || true
+          godot --headless --verbose --export-debug "Android" build/game.apk
 
       - name: Upload APK Artifact
         if: always()
