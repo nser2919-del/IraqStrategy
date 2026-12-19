@@ -1,38 +1,14 @@
-name: Build Godot Android APK
+extends Node
 
-on:
-  workflow_dispatch:
-  push:
-    branches:
-      - main
+func resolve_attack(attacker_troops: int, defender_troops: int) -> Dictionary:
+	var attacker_win: bool = attacker_troops > defender_troops
+	var remaining: int = abs(attacker_troops - defender_troops)
+	return {
+		"attacker_win": attacker_win,
+		"remaining_troops": remaining
+	}
 
-jobs:
-  build-android:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Setup Godot 4.3 & Export Templates
-        run: |
-          set -e
-          mkdir -p /tmp/godot ~/.local/share/godot/export_templates/4.3.stable
-          wget -q "https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip" -O /tmp/godot.zip
-          unzip -q /tmp/godot.zip -d /tmp/godot
-          mv /tmp/godot/Godot_v4.3-stable_linux.x86_64 /usr/local/bin/godot
-          chmod +x /usr/local/bin/godot
-          wget -q "https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz" -O /tmp/templates.tpz
-          unzip -q /tmp/templates.tpz -d /tmp/tpl
-          mv /tmp/tpl/templates/* ~/.local/share/godot/export_templates/4.3.stable/
-
-      - name: Export Android APK
-        run: |
-          set -e
-          mkdir -p build
-          godot --headless --verbose --export-release "Android" build/game.apk
-
-      - name: Upload APK Artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: IraqStrategy-APK
-          path: build/game.apk
+func capture_region(attacker: Dictionary, defender: Dictionary, remaining_troops: int) -> void:
+	var new_owner: String = str(attacker.get("owner", "player"))
+	defender["owner"] = new_owner
+	defender["troops"] = max(0, remaining_troops)
