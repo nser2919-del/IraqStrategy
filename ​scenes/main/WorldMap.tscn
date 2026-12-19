@@ -1,0 +1,8 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/autoload/GameState.gd" id="1_state"]
+
+[node name="WorldMap" type="Node2D"]
+
+[node name="GameState" type="Node" parent="."]
+script = ExtResource("1_state")
