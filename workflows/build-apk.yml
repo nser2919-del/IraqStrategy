@@ -1,10 +1,10 @@
 name: Build Godot Android APK
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - main
-  workflow_dispatch:
 
 jobs:
   build-android:
@@ -13,23 +13,53 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Godot 4.3
-        uses: chickensoft-games/setup-godot@v2
-        with:
-          version: 4.3.0-stable
-          use-mono: false
-          include-templates: true
+      - name: Setup Godot 4.3 & Export Templates
+        run: |
+          set -e
+          mkdir -p /tmp/godot ~/.local/share/godot/export_templates/4.3.stable /tmp/tpl
+          wget -q "https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_linux.x86_64.zip" -O /tmp/godot.zip
+          unzip -q /tmp/godot.zip -d /tmp/godot
+          mv /tmp/godot/Godot_v4.3-stable_linux.x86_64 /usr/local/bin/godot
+          chmod +x /usr/local/bin/godot
+          wget -q "https://github.com/godotengine/godot/releases/download/4.3-stable/Godot_v4.3-stable_export_templates.tpz" -O /tmp/templates.tpz
+          unzip -q /tmp/templates.tpz -d /tmp/tpl
+          find /tmp/tpl -name "android_*.apk" -exec cp {} ~/.local/share/godot/export_templates/4.3.stable/ \;
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Ensure valid Android export preset
+        run: |
+          cat << 'EOF' > export_presets.cfg
+          [preset.0]
+
+          name="Android"
+          platform="Android"
+          runnable=true
+          dedicated_server=false
+          custom_features=""
+          export_filter="all_resources"
+          include_filter=""
+          exclude_filter=""
+          export_path="build/game.apk"
+          encryption_include_filters=""
+          encryption_exclude_filters=""
+          encrypt_pck=false
+          encrypt_directory=false
+
+          [preset.0.options]
+
+          package/unique_name="com.iraqstrategy.game"
+          package/name="IraqStrategy"
+          gradle_build/use_gradle_build=false
+          EOF
 
       - name: Export Android APK
         run: |
           mkdir -p build
-          godot --headless --export-release "Android" build/game.apk
+          godot --headless --verbose --export-debug "Android" build/game.apk
 
       - name: Upload APK Artifact
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: IraqStrategy-APK
+          if-no-files-found: ignore
           path: build/game.apk
