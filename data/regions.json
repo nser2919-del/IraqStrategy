@@ -1,0 +1,20 @@
+{
+  "regions": [
+    {
+      "id": "baghdad",
+      "name": "بغداد",
+      "owner": "player",
+      "population": 8500000,
+      "economy": 100,
+      "troops": 1500
+    },
+    {
+      "id": "basra",
+      "name": "البصرة",
+      "owner": "neutral",
+      "population": 3400000,
+      "economy": 120,
+      "troops": 900
+    }
+  ]
+}
